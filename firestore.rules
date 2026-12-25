@@ -1,0 +1,265 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function emailKeyOf(email) {
+      // Escape literal dot for RE2 regex in Firestore Rules
+      return email.replace('@', '_at_').replace('\\.', '_dot_');
+    }
+
+    function isBootstrappedMaster() {
+      return isVerifiedUser() && userEmailLower() == 'templesylvester4all@gmail.com';
+    }
+
+    function adminDocPath() {
+      return /databases/$(database)/documents/adminRoster/$(emailKeyOf(userEmailLower()));
+    }
+
+    function hasActiveAdminDoc() {
+      return exists(adminDocPath()) && get(adminDocPath()).data.active == true;
+    }
+
+    function isAuthorizedAdmin() {
+      return isVerifiedUser() && (isBootstrappedMaster() || hasActiveAdminDoc());
+    }
+
+    function isMasterAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedMaster() ||
+        (hasActiveAdminDoc() && get(adminDocPath()).data.role == 'master')
+      );
+    }
+
+    function isSeniorAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedMaster() ||
+        (hasActiveAdminDoc() && (get(adminDocPath()).data.role == 'master' || get(adminDocPath()).data.role == 'backup'))
+      );
+    }
+
+    function hasPerm(permKey) {
+      return isSeniorAdmin() || (hasActiveAdminDoc() && get(adminDocPath()).data.permissions[permKey] == true);
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['businessName', 'heroTitle', 'programTitle', 'earlyBirdFee', 'standardFee', 'contact', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'businessName', 'tagline', 'heroKicker', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+          'aboutKicker', 'aboutTitle', 'aboutText', 'aboutImageUrl',
+          'tutorKicker', 'tutorTitle', 'tutorBio', 'tutorImageUrl',
+          'programTitle', 'programDuration', 'earlyBirdFee', 'standardFee', 'accommodationFee', 'paymentPolicy', 'feeNote', 'certificateText',
+          'startupKit', 'cakeCourses', 'pastryCourses', 'bonuses', 'notes',
+          'featuredSlots', 'contact', 'updatedAt', 'updatedBy'
+        ])
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 140
+        && data.programTitle is string && data.programTitle.size() >= 1 && data.programTitle.size() <= 120
+        && data.earlyBirdFee is string && data.earlyBirdFee.size() >= 1 && data.earlyBirdFee.size() <= 40
+        && data.standardFee is string && data.standardFee.size() >= 1 && data.standardFee.size() <= 40
+        && isOptString(data, 'accommodationFee', 40)
+        && isOptString(data, 'paymentPolicy', 200)
+        && isOptString(data, 'tagline', 200)
+        && isOptString(data, 'heroKicker', 80)
+        && isOptString(data, 'heroSubtitle', 500)
+        && isOptString(data, 'heroImageUrl', 500)
+        && isOptString(data, 'aboutKicker', 80)
+        && isOptString(data, 'aboutTitle', 140)
+        && isOptString(data, 'aboutText', 2000)
+        && isOptString(data, 'aboutImageUrl', 500)
+        && isOptString(data, 'tutorKicker', 80)
+        && isOptString(data, 'tutorTitle', 140)
+        && isOptString(data, 'tutorBio', 1500)
+        && isOptString(data, 'tutorImageUrl', 500)
+        && isOptString(data, 'programDuration', 80)
+        && isOptString(data, 'feeNote', 300)
+        && isOptString(data, 'certificateText', 160)
+        && (!('startupKit' in data) || (data.startupKit is list && data.startupKit.size() <= 30 && (data.startupKit.size() == 0 || data.startupKit[0] is string)))
+        && (!('cakeCourses' in data) || (data.cakeCourses is list && data.cakeCourses.size() <= 40))
+        && (!('pastryCourses' in data) || (data.pastryCourses is list && data.pastryCourses.size() <= 40))
+        && (!('bonuses' in data) || (data.bonuses is list && data.bonuses.size() <= 20 && (data.bonuses.size() == 0 || data.bonuses[0] is string)))
+        && (!('notes' in data) || (data.notes is list && data.notes.size() <= 20 && (data.notes.size() == 0 || data.notes[0] is string)))
+        && (!('featuredSlots' in data) || data.featuredSlots is map)
+        && data.contact is map
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidHighlight(data) {
+      return data.keys().hasAll(['title', 'summary', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['title', 'summary', 'label', 'imageUrl', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.summary is string && data.summary.size() <= 400
+        && isOptString(data, 'label', 60)
+        && isOptString(data, 'imageUrl', 500)
+        && (!('order' in data) || data.order is number)
+        && data.published is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll(['title', 'excerpt', 'body', 'category', 'dateLabel', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['title', 'excerpt', 'body', 'category', 'dateLabel', 'imageUrl', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.excerpt is string && data.excerpt.size() <= 320
+        && data.body is string && data.body.size() <= 4000
+        && data.category is string && data.category.size() <= 60
+        && data.dateLabel is string && data.dateLabel.size() <= 60
+        && isOptString(data, 'imageUrl', 500)
+        && data.published is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'category', 'imageUrl', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['title', 'caption', 'category', 'imageUrl', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && isOptString(data, 'caption', 300)
+        && data.category in ['cakes', 'pastries', 'events', 'academy']
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && (!('order' in data) || data.order is number)
+        && data.published is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminAccount(data) {
+      return data.keys().hasAll(['email', 'emailKey', 'role', 'permissions', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'emailKey', 'displayName', 'role', 'permissions', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.emailKey is string && isValidId(data.emailKey)
+        && isOptString(data, 'displayName', 120)
+        && data.role in ['master', 'backup', 'moderator']
+        && data.permissions is map
+        && data.active is bool
+        && data.addedBy is string && data.addedBy.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'actorEmail', 'actorRole', 'severity', 'createdAt'])
+        && data.keys().hasOnly(['action', 'actorEmail', 'actorRole', 'target', 'details', 'severity', 'createdAt'])
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 120
+        && data.actorEmail is string && data.actorEmail.size() <= 160
+        && data.actorRole is string && data.actorRole.size() <= 40
+        && isOptString(data, 'target', 160)
+        && isOptString(data, 'details', 1000)
+        && data.severity in ['info', 'warning', 'critical']
+        && data.createdAt == request.time;
+    }
+
+    function isValidSecurityAlert(data) {
+      return data.keys().hasAll(['title', 'message', 'severity', 'acknowledged', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['title', 'message', 'severity', 'acknowledged', 'createdBy', 'createdAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000
+        && data.severity in ['info', 'warning', 'critical']
+        && data.acknowledged is bool
+        && data.createdBy is string && data.createdBy.size() <= 160
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // Site content: published is public; draft is admin-only
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || (docId == 'draft' && isAuthorizedAdmin()));
+      allow create, update: if isValidId(docId)
+        && isValidSiteContent(incoming())
+        && (
+          (docId == 'draft' && (hasPerm('canEditContent') || hasPerm('canEditCourses') || hasPerm('canEditContact') || hasPerm('canEditGallery'))) ||
+          (docId == 'published' && hasPerm('canPublish'))
+        );
+      allow delete: if false;
+    }
+
+    // Featured highlights
+    match /highlights/{highlightId} {
+      allow get: if isValidId(highlightId) && (existing().published == true || isAuthorizedAdmin());
+      allow list: if existing().published == true || isAuthorizedAdmin();
+      allow create: if isValidId(highlightId) && isValidHighlight(incoming()) && incoming().createdAt == request.time && hasPerm('canEditHighlights');
+      allow update: if isValidId(highlightId) && isValidHighlight(incoming()) && incoming().createdAt == existing().createdAt && hasPerm('canEditHighlights');
+      allow delete: if isValidId(highlightId) && hasPerm('canEditHighlights');
+    }
+
+    // Recent posts & announcements
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isAuthorizedAdmin());
+      allow list: if existing().published == true || isAuthorizedAdmin();
+      allow create: if isValidId(postId) && isValidPost(incoming()) && incoming().createdAt == request.time && hasPerm('canEditPosts');
+      allow update: if isValidId(postId) && isValidPost(incoming()) && incoming().createdAt == existing().createdAt && hasPerm('canEditPosts');
+      allow delete: if isValidId(postId) && hasPerm('canEditPosts');
+    }
+
+    // Cake, pastry, events & academy gallery
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().published == true || isAuthorizedAdmin());
+      allow list: if existing().published == true || isAuthorizedAdmin();
+      allow create: if isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().createdAt == request.time && hasPerm('canEditGallery');
+      allow update: if isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().createdAt == existing().createdAt && hasPerm('canEditGallery');
+      allow delete: if isValidId(itemId) && hasPerm('canEditGallery');
+    }
+
+    // Authorized admin roster (PII isolated strictly to admins)
+    match /adminRoster/{emailKey} {
+      allow get: if isValidId(emailKey) && (isMasterAdmin() || (isVerifiedUser() && emailKey == emailKeyOf(userEmailLower())));
+      allow list: if isSeniorAdmin();
+      allow create: if isValidId(emailKey) && isValidAdminAccount(incoming()) && incoming().emailKey == emailKey && incoming().createdAt == request.time && isMasterAdmin();
+      allow update: if isValidId(emailKey) && isValidAdminAccount(incoming()) && incoming().emailKey == emailKey && incoming().createdAt == existing().createdAt && incoming().addedBy == existing().addedBy && isMasterAdmin();
+      allow delete: if false;
+    }
+
+    // Immutable security & admin audit log
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isSeniorAdmin();
+      allow list: if isSeniorAdmin();
+      allow create: if isValidId(logId) && isValidAuditLog(incoming()) && incoming().actorEmail == userEmailLower() && isAuthorizedAdmin();
+      allow update, delete: if false;
+    }
+
+    // Security notifications
+    match /securityAlerts/{alertId} {
+      allow get: if isValidId(alertId) && isSeniorAdmin();
+      allow list: if isSeniorAdmin();
+      allow create: if isValidId(alertId) && isValidSecurityAlert(incoming()) && incoming().createdBy == userEmailLower() && isAuthorizedAdmin();
+      allow update: if isValidId(alertId)
+        && isSeniorAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged'])
+        && incoming().acknowledged is bool;
+      allow delete: if false;
+    }
+  }
+}

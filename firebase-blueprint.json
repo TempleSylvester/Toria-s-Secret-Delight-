@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Published or draft content for Toria's Secret Delight Events and Academy public website.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "heroKicker": { "type": "string", "maxLength": 80 },
+        "heroTitle": { "type": "string", "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "maxLength": 500 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "aboutKicker": { "type": "string", "maxLength": 80 },
+        "aboutTitle": { "type": "string", "maxLength": 140 },
+        "aboutText": { "type": "string", "maxLength": 2000 },
+        "aboutImageUrl": { "type": "string", "maxLength": 500 },
+        "tutorKicker": { "type": "string", "maxLength": 80 },
+        "tutorTitle": { "type": "string", "maxLength": 140 },
+        "tutorBio": { "type": "string", "maxLength": 1500 },
+        "tutorImageUrl": { "type": "string", "maxLength": 500 },
+        "programTitle": { "type": "string", "maxLength": 120 },
+        "programDuration": { "type": "string", "maxLength": 80 },
+        "earlyBirdFee": { "type": "string", "maxLength": 40 },
+        "standardFee": { "type": "string", "maxLength": 40 },
+        "accommodationFee": { "type": "string", "maxLength": 40 },
+        "paymentPolicy": { "type": "string", "maxLength": 200 },
+        "feeNote": { "type": "string", "maxLength": 300 },
+        "certificateText": { "type": "string", "maxLength": 160 },
+        "startupKit": { "type": "array", "description": "Bounded list of up to 30 beginners start-up kit items." },
+        "cakeCourses": { "type": "array", "description": "Bounded list of up to 40 cake curriculum items." },
+        "pastryCourses": { "type": "array", "description": "Bounded list of up to 40 pastry curriculum items." },
+        "bonuses": { "type": "array", "description": "Bounded list of up to 20 bonus training benefits." },
+        "notes": { "type": "array", "description": "Bounded list of up to 20 training notes." },
+        "featuredSlots": { "type": "object", "description": "Primary replaceable showcase image URLs." },
+        "contact": { "type": "object", "description": "Public WhatsApp, TikTok, social media, and location info." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": [
+        "businessName",
+        "heroTitle",
+        "programTitle",
+        "earlyBirdFee",
+        "standardFee",
+        "contact",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Highlight": {
+      "title": "Highlight",
+      "description": "Homepage featured highlight card.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "label": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["title", "summary", "published", "createdAt", "updatedAt", "updatedBy"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Recent academy post or announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "excerpt": { "type": "string", "maxLength": 320 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["title", "excerpt", "body", "category", "dateLabel", "published", "createdAt", "updatedAt", "updatedBy"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Cake, pastry, event, or academy gallery photograph.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["cakes", "pastries", "events", "academy"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["title", "category", "imageUrl", "published", "createdAt", "updatedAt", "updatedBy"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized admin account entry keyed by encoded lowercase email.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "emailKey": { "type": "string", "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["master", "backup", "moderator"] },
+        "permissions": { "type": "object" },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "emailKey", "role", "permissions", "active", "addedBy", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin and security audit log entry.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 120 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "target": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "actorEmail", "actorRole", "severity", "createdAt"]
+    },
+    "SecurityAlert": {
+      "title": "SecurityAlert",
+      "description": "In-dashboard security notification for ownership and access events.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "acknowledged": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "severity", "acknowledged", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Stores published and draft public website content."
+    },
+    "/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/Highlight" },
+      "description": "Homepage featured highlights."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Recent posts and announcements."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Gallery photographs for cakes, pastries, events, and academy."
+    },
+    "/adminRoster/{emailKey}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authorized admin accounts and role permissions."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and admin action audit trail."
+    },
+    "/securityAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SecurityAlert" },
+      "description": "High-priority admin security alerts."
+    }
+  }
+}

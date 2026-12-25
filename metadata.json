@@ -1,0 +1,6 @@
+{
+  "name": "Toria's Secret Delight Events and Academy",
+  "description": "3 months intensive cake and pastry training academy in Poly Nekede. Explore courses, early bird fees, gallery, events highlights, and announcements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

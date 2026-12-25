@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Brand palette extracted from Toria's Secret Delight business flyer */
+  --brand-berry: #3d041e;
+  --brand-berry-deep: #2b0215;
+  --brand-plum: #6e0b35;
+  --brand-magenta: #c80b60;
+  --brand-magenta-bright: #df146e;
+  --brand-rose: #f6cfe0;
+  --brand-blush: #fdf2f7;
+  --brand-gold: #f5c400;
+  --brand-coral: #e11d48;
+
+  --surface-canvas: #fffafc;
+  --surface-card: #ffffff;
+  --surface-soft: #fdf2f7;
+  --surface-border: rgba(110, 11, 53, 0.12);
+  --text-primary: #230613;
+  --text-secondary: #5c3144;
+  --text-muted: #7a5264;
+}
+
+.dark {
+  --surface-canvas: #16050d;
+  --surface-card: #220915;
+  --surface-soft: #2c0d1c;
+  --surface-border: rgba(246, 207, 224, 0.14);
+  --text-primary: #fceef4;
+  --text-secondary: #e5c6d4;
+  --text-muted: #b993a5;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-body {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.hero-wave-light {
+  background: linear-gradient(135deg, #fff5f9 0%, #fde6f0 48%, #f9d4e5 100%);
+}
+
+.dark .hero-wave-light {
+  background: linear-gradient(135deg, #2b0416 0%, #3d041e 50%, #5e0930 100%);
+}
+
+/* Subtle decorative textures — preserve exact brand colors and minimal readability */
+.texture-silk-hero {
+  background-image: url('/assets/aistudio/03d612a4bf78164f672be311fefe643f_71424624.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.24;
+  filter: saturate(0.75);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse at 62% 38%, #000 18%, rgba(0, 0, 0, 0.55) 58%, transparent 92%);
+  mask-image: radial-gradient(ellipse at 62% 38%, #000 18%, rgba(0, 0, 0, 0.55) 58%, transparent 92%);
+}
+
+.dark .texture-silk-hero {
+  opacity: 0.16;
+  filter: saturate(0.7) brightness(0.95);
+  mix-blend-mode: soft-light;
+}
+
+.texture-silk-soft {
+  background-image: url('/assets/aistudio/03d612a4bf78164f672be311fefe643f_71424624.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.12;
+  filter: saturate(0.65);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+}
+
+.dark .texture-silk-soft {
+  opacity: 0.09;
+  filter: saturate(0.6);
+  mix-blend-mode: soft-light;
+}
+
+.texture-ribbon-berry {
+  background-image: url('/assets/aistudio/8721a8d6be2961d6cadfde7a9f0593da__1__a1bc02da.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.16;
+  filter: saturate(0) contrast(1.08);
+  mix-blend-mode: soft-light;
+}
+
+.dark .texture-ribbon-berry {
+  opacity: 0.14;
+  filter: saturate(0) contrast(1.1);
+  mix-blend-mode: soft-light;
+}
+
+.texture-ribbon-whisper {
+  background-image: url('/assets/aistudio/8721a8d6be2961d6cadfde7a9f0593da__1__a1bc02da.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.055;
+  filter: saturate(0) contrast(1.05);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+}
+
+.dark .texture-ribbon-whisper {
+  opacity: 0.075;
+  filter: saturate(0) contrast(1.1);
+  mix-blend-mode: soft-light;
+}
+
